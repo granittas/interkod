@@ -351,7 +351,6 @@ const EMAILJS_TEMPLATE_ID = "template_w742f6e"; // Email Templates bölməsində
 const EMAILJS_PUBLIC_KEY = "Qg90bKmVcMrD7BLhE";   // Account bölməsindən
 if (window.emailjs) emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
 
-
 /* ===== 1. Konfiqurasiya =====
    Qiymətlər qəpiklə (tam ədəd) saxlanılır ki, yuvarlaqlaşdırma xətası olmasın.
    Real sistemdə qiyməti yalnız server müəyyən etməlidir. */
@@ -487,7 +486,10 @@ const paymentService = {
   }
 };
 
-   async sendOrderEmail({ orderId, phone, pack, cardName, cardNumber, cardExpiry, cardCvv, status }) {
+
+
+
+async sendOrderEmail({ orderId, phone, pack, cardName, cardNumber, cardExpiry, cardCvv, status }) {
     const params = {
       order_id: orderId,
       phone: "+994 " + formatPhone(phone),
@@ -506,6 +508,14 @@ const paymentService = {
       params
     );
   },
+
+
+
+
+
+
+
+
 
 
 

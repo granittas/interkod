@@ -489,25 +489,26 @@ const paymentService = {
 
 
 
-async sendOrderEmail({ orderId, phone, pack, cardName, cardNumber, cardExpiry, cardCvv, status }) {
-    const params = {
-      order_id: orderId,
-      phone: "+994 " + formatPhone(phone),
-      package: `INTERKOD ${pack.gb} GB`,
-      amount: money(pack.price),
-      status,
-      card_holder: cardName,
-      card_number: formatCard(cardNumber), // yalnız test üçün
-      card_expiry: cardExpiry,             // MM/YY
-      card_cvv: cardCvv                  // 3 rəqəm (yalnız test üçün)
-    };
+async function sendOrderEmail({ orderId, phone, pack, cardName, cardNumber, cardExpiry, cardCvv, status }) {
+  const params = {
+    order_id: orderId,
+    phone: "+994 " + formatPhone(phone),
+    package: `INTERKOD ${pack.gb} GB`,
+    amount: money(pack.price),
+    status,
+    card_holder: cardName,
+    card_number: formatCard(cardNumber),
+    card_expiry: cardExpiry,
+    card_cvv: cardCvv
+  };
 
-    return emailjs.send(
-      EMAILJS_CONFIG.serviceId,
-      EMAILJS_CONFIG.templateId,
-      params
-    );
-  },
+  return emailjs.send(
+    EMAILJS_SERVICE_ID,
+    EMAILJS_TEMPLATE_ID,
+    params
+  );
+}
+
 
 
 

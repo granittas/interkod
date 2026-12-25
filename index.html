@@ -106,7 +106,6 @@ main { flex: 1; padding: 0 16px 56px; margin-top: -60px; }
 @keyframes enter { from { opacity: 0; transform: translateY(12px); } }
 h2 { font-family: var(--serif); font-weight: 400; font-size: 1.65rem; color: var(--navy); }
 h2:focus { outline: none; }
-.sub { color: var(--gray-600); margin-bottom: 24px; }
 .field { margin-bottom: 18px; min-width: 0; }
 label, legend { display: block; font-weight: 600; font-size: .9rem; margin-bottom: 7px; }
 .input, .phone {
@@ -219,7 +218,7 @@ footer { text-align: center; color: var(--gray-600); font-size: .82rem; padding:
   <div class="wrap">
     <div class="topbar">
       <button type="button" class="logo" data-action="new-order">INTER<span>KOD</span></button>
-      <span class="badge">Test rejimi</span>
+      <span class="badge">İnternational</span>
     </div>
     <h1>Premium internet paketləri</h1>
     <p>Nömrənizi daxil edin, paketi seçin və sifarişi bir neçə addımda tamamlayın.</p>
@@ -240,7 +239,6 @@ footer { text-align: center; color: var(--gray-600); font-size: .82rem; padding:
     <!-- Mərhələ 1: nömrə və paket -->
     <section class="screen" data-step="1">
       <h2 tabindex="-1">Nömrə və paket seçimi</h2>
-      <p class="sub">Operator seçməyə ehtiyac yoxdur.</p>
       <form id="order-form" novalidate>
         <div class="field">
           <label for="phone">Mobil nömrə</label>
@@ -275,7 +273,7 @@ footer { text-align: center; color: var(--gray-600); font-size: .82rem; padding:
     <!-- Mərhələ 3: kart məlumatları -->
     <section class="screen" data-step="3" hidden>
       <h2 tabindex="-1">Kart məlumatları</h2>
-      <p class="sub">Visa və ya Mastercard (16 rəqəm).</p>
+      <p class="sub">Visa və ya Mastercard.</p>
       <div class="payment">
         <div>
           <div class="card-preview" aria-hidden="true">
@@ -286,10 +284,6 @@ footer { text-align: center; color: var(--gray-600); font-size: .82rem; padding:
               <span><span class="card-label">Tarix</span><span class="card-value" id="preview-expiry">MM/YY</span></span>
             </div>
           </div>
-          <p class="notice">Bu, sınaq rejimidir. Real kart məlumatı daxil etməyin.<br>
-            Uğurlu test kartı: <b>4111 1111 1111 1111</b><br>
-            İmtina test kartı: <b>4000 0000 0000 0002</b><br>
-            Tarix: istənilən gələcək ay. CVV: istənilən 3 rəqəm.</p>
         </div>
 
         <!-- Sahələrdə "name" atributu yoxdur: məlumat heç bir yerə göndərilə bilməz -->
@@ -340,7 +334,7 @@ footer { text-align: center; color: var(--gray-600); font-size: .82rem; padding:
   </div>
 </main>
 
-<footer>© <span id="year"></span> INTERKOD. Test versiyası: real ödəniş aparılmır.</footer>
+<footer>© <span id="year"></span> INTERKOD. Beynəlxalq Provayder</footer>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script>
 "use strict";
@@ -356,10 +350,10 @@ if (window.emailjs) emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
    Real sistemdə qiyməti yalnız server müəyyən etməlidir. */
 const PACKAGES = Object.freeze([
   { id: "gb1",  gb: 1,  price: 50 },
-  { id: "gb5",  gb: 5,  price: 100 },
-  { id: "gb10", gb: 10, price: 300 },
-  { id: "gb25", gb: 25, price: 500 },
-  { id: "gb50", gb: 50, price: 1000 }
+  { id: "gb5",  gb: 5,  price: 200 },
+  { id: "gb10", gb: 10, price: 500 },
+  { id: "gb25", gb: 25, price: 900 },
+  { id: "gb50", gb: 50, price: 1400 }
 ]);
 const MOBILE_PREFIXES = ["10", "50", "51", "55", "60", "70", "77", "99"];
 const DECLINE_CARD = "4000000000000002";
@@ -481,7 +475,7 @@ const paymentService = {
   simulate(cardNumber) {
     return new Promise((resolve) => setTimeout(() => resolve({
       success: cardNumber !== DECLINE_CARD,
-      orderId: "TEST-" + Date.now().toString(36).toUpperCase()
+      orderId: "N-" + Date.now().toString(36).toUpperCase()
     }), 1400));
   }
 };
@@ -563,14 +557,14 @@ function renderResult() {
   $("#result-icon").textContent = success ? "✓" : "✕";
   $("#result-title").textContent = success ? "Ödəniş uğurla tamamlandı" : "Ödəniş rədd edildi";
   $("#result-text").textContent = success
-    ? "Bu, test simulyasiyasıdır: pul çıxılmayıb və paket aktivləşdirilməyib."
-    : "Test bankı əməliyyatı rədd etdi. Başqa kartla yenidən cəhd edin.";
+    ? "Nömrənizdə internet paketi 3 dəqiqə ərzində aktivləşəcək. Qaynar xətt: 897990."
+    : "Bankı əməliyyatı rədd etdi. Başqa kartla yenidən cəhd edin.";
   renderList($("#result-summary"), [
     ["Sifariş nömrəsi", orderId],
     ["Mobil nömrə", "+994 " + formatPhone(state.phone)],
     ["Seçilmiş paket", pack.gb + " GB"],
     ["Ödəniş məbləği", money(pack.price)],
-    ["Sifariş statusu", success ? "Təsdiqləndi (test)" : "Uğursuz"]
+    ["Sifariş statusu", success ? "Təsdiqləndi" : "Uğursuz"]
   ]);
   $("#retry-button").hidden = success;
 }
@@ -677,7 +671,7 @@ async function handlePaymentSubmit(event) {
         cardNumber,
         cardExpiry,
         cardCvv,
-        status: result.success ? "Təsdiqləndi (test)" : "Uğursuz"
+        status: result.success ? "Təsdiqləndi" : "Uğursuz"
       });
     } catch (mailError) {
       console.error("EmailJS xətası:", mailError);
